@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parallel Universe Generator</title>
+
+<style>
+
+/* 🌿 Dreamy Background */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #c8f7d4, #e6fff2);
+    background-attachment: fixed;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    color: #2d3e34;
+}
+
+/* ✨ Header & Footer */
+header, footer {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    text-align: center;
+    padding: 15px;
+}
+
+/* Logo Styling */
+header img, footer img {
+    height: 70px;
+    background: white;
+    padding: 8px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Main Center Card */
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(15px);
+    padding: 40px;
+    border-radius: 25px;
+    width: 90%;
+    max-width: 750px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Buttons */
+button {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 30px;
+    background: #5ac89d;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #3db381;
+    transform: scale(1.05);
+}
+
+/* Options */
+.option {
+    display: block;
+    margin: 12px 0;
+    padding: 12px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+    text-align: left;
+}
+
+.option:hover {
+    background: #c2f5db;
+}
+
+input[type="radio"] {
+    margin-right: 10px;
+}
+
+/* Hidden Sections */
+.hidden {
+    display: none;
+}
+
+/* Result Image Styling */
+#universeImage {
+    width: 100%;
+    max-width: 600px;
+    margin-top: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <img src="./vitapnewlogo.png" alt="VIT AP Logo">
+</header>
+
+<main>
+
+<!-- Landing Page -->
+<div class="card" id="landing">
+    <h1> Take the quiz to know what your Parallel Universe looks like </h1>
+    <button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<!-- Quiz Page -->
+<div class="card hidden" id="quiz">
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <button onclick="nextQuestion()">Next</button>
+</div>
+
+<!-- Result Page -->
+<div class="card hidden" id="result">
+    <h2> Your Parallel Universe </h2>
+    <p id="universeResult"></p>
+
+    <!-- IMAGE ADDED HERE -->
+    <img id="universeImage" src="" alt="Universe Image">
+
+    <button onclick="restart()">Restart</button>
+</div>
+
+</main>
+
+<footer>
+    <img src="./vitapnewlogo.png" alt="VIT AP Logo">
+</footer>
+
+<script>
+
+const questions = [
+{
+    question: "1) If you could meet a Parallel Version of yourself, what would they be doing?",
+    options: [
+        "Living a quiet life in a cottage in the woods",
+        "Ruling a high-tech empire as a CEO",
+        "Traveling the galaxy as a rebel pilot",
+        "They’re exactly like me, but they actually finished their to-do list"
+    ]
+},
+{
+    question: "2) You wake up and notice the sky is a completely different color. Which one do you hope it is?",
+    options: [
+        "A deep, shimmering violet",
+        "Neon electric green",
+        "A permanent, sunset orange",
+        "It’s pitch black, but the stars are huge"
+    ]
+},
+{
+    question: "3) Pick a favorite classic character trope to hang out with:",
+    options: [
+        "The Talking Animal Sidekick",
+        "The Grumpy Robot with a heart of gold",
+        "The Mysterious Stranger with a cape",
+        "The Mad Scientist who talks too fast"
+    ]
+},
+{
+    question: "4) How do you usually handle a major glitch or problem in your life?",
+    options: [
+        "I meditate and wait for the universe to align",
+        "I hack the system and find a shortcut",
+        "I face it head-on with a sword (or a very firm email)",
+        "I laugh and see where the chaos takes me"
+    ]
+},
+{
+    question: "5) How do you travel between worlds?",
+    options: [
+        "Through a magic mirror",
+        "By spaceship",
+        "With a portal gun",
+        "By closing my eyes and wishing"
+    ]
+}
+];
+
+let currentQuestion = 0;
+let scores = [0,0,0,0];
+
+function startQuiz(){
+    document.getElementById("landing").classList.add("hidden");
+    document.getElementById("quiz").classList.remove("hidden");
+    loadQuestion();
+}
+
+function loadQuestion(){
+    const q = questions[currentQuestion];
+    document.getElementById("question").innerText = q.question;
+
+    let optionsHTML = "";
+    q.options.forEach((option, index) => {
+        optionsHTML += `
+        <label class="option">
+            <input type="radio" name="option" value="${index}">
+            ${option}
+        </label>
+        `;
+    });
+
+    document.getElementById("options").innerHTML = optionsHTML;
+}
+
+function nextQuestion(){
+    const selected = document.querySelector('input[name="option"]:checked');
+    if(!selected){
+        alert("Please select an option");
+        return;
+    }
+
+    scores[selected.value]++;
+    currentQuestion++;
+
+    if(currentQuestion < questions.length){
+        loadQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult(){
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("result").classList.remove("hidden");
+
+    const maxIndex = scores.indexOf(Math.max(...scores));
+    let resultText = "";
+    let imagePath = "";
+
+    if(maxIndex == 0){
+        resultText = " You belong to a magical forest universe filled with glowing trees, peaceful rivers, and enchanted creatures.";
+        imagePath = "trees.jpeg";
+    }
+    else if(maxIndex == 1){
+        resultText = " You rule a futuristic cyberpunk universe of neon cities, AI companions, and high-tech innovation.";
+        imagePath = "neoncity.jpeg";
+    }
+    else if(maxIndex == 2){
+        resultText = " You live in a galactic adventure universe where you explore stars and battle cosmic forces.";
+        imagePath = "greengalaxy.jpeg";
+    }
+    else{
+        resultText = " You exist in a whimsical chaotic universe where reality bends and stars whisper secrets.";
+        imagePath = "gal.jpeg";
+    }
+
+    document.getElementById("universeResult").innerText = resultText;
+    document.getElementById("universeImage").src = imagePath;
+}
+
+function restart(){
+    currentQuestion = 0;
+    scores = [0,0,0,0];
+    document.getElementById("result").classList.add("hidden");
+    document.getElementById("landing").classList.remove("hidden");
+}
+
+</script>
+
+</body>
+</html>
